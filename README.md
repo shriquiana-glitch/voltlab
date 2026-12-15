@@ -1,18 +1,72 @@
-# voltlab
+# VoltLab
 
-## React + Vite
+VoltLab es una concesionaria virtual de autos eléctricos. Permite comparar el compacto Volt City, el sedán Volt Tour y el SUV Volt Terra, personalizar el equipamiento y guardar una cotización en el navegador. Los precios en USD y las prestaciones son datos ficticios de demostración.
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Ejecución local
 
-Currently, two official plugins are available:
+Se necesitan Node.js y npm. Esta versión se comprobó con Node.js 24.15.0. Desde la raíz del proyecto, ejecuta los siguientes comandos.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```sh
+npm install
+npm run dev
+```
 
-## React Compiler
+Abre la dirección que Vite muestre en la terminal, normalmente http://localhost:5173. No necesitas base de datos, claves ni backend.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Comando | Uso |
+| --- | --- |
+| `npm run lint` | Analiza el código con Oxlint. |
+| `npm run build` | Genera los archivos de producción en `dist/`. |
+| `npm run preview` | Sirve localmente la última compilación. |
 
-## Expanding the Oxlint configuration
+## Cómo probar VoltLab
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+1. Selecciona un modelo. Al cambiar de auto se restablece el equipamiento base y se conservan los kilómetros mensuales.
+2. Elige color, batería, rines y extras. Compara el precio, la autonomía y el tiempo de 0 a 100 km/h antes y después de cada cambio.
+3. Ajusta el recorrido entre 200 y 3000 km mensuales. El simulador estima el ahorro anual con valores fijos de 12 km/L, 1,20 USD/L de gasolina y 0,20 USD/kWh de electricidad.
+4. Pulsa **Guardar cotización**. Cada guardado reemplaza la copia anterior en `localStorage` bajo la clave `voltlab.quote.v1`. **Recuperar** consulta el resumen sin cambiar las opciones actuales. Usa el mismo navegador y la misma dirección, incluido el puerto.
+
+El formulario de reserva solo valida nombre y correo en pantalla. La aplicación no envía solicitudes ni incluye esos datos en la cotización.
+
+## Equipo
+
+| Integrante | Responsabilidad |
+| --- | --- |
+| Anita | Datos de modelos, catálogo y selección de vehículo. |
+| Miros | Simulador de ahorro, cotización, persistencia y validación. |
+| Anabella | Configurador de opciones y cálculo de precio y prestaciones. |
+
+## Arquitectura
+
+React permite compartir el modelo y la configuración desde `App` mediante props. Así los cambios de selección actualizan el configurador y la cotización en el mismo render. El simulador conserva su propio estado de uso y guardado. Vite ofrece actualización rápida durante el desarrollo y genera archivos estáticos para publicar la aplicación sin backend.
+
+```text
+voltlab-ev/
+├── docs/
+│   ├── SPEC.md
+│   ├── PLAN.md
+│   ├── TASKS.md
+│   └── VALIDATION.md
+├── public/
+├── src/
+│   ├── assets/
+│   ├── components/
+│   │   ├── Catalog.jsx
+│   │   ├── Catalog.module.css
+│   │   ├── Configurator.jsx
+│   │   └── SavingsAndQuote.jsx
+│   ├── data/
+│   │   └── cars.js
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
+├── index.html
+├── package.json
+├── package-lock.json
+└── vite.config.js
+```
+
+## Documentación SDD
+
+La [especificación](docs/SPEC.md) fija los criterios de aceptación. El [plan](docs/PLAN.md) describe la arquitectura propuesta y las [tareas](docs/TASKS.md) distribuyen el trabajo. El [informe de validación](docs/VALIDATION.md) detalla las pruebas realizadas y las diferencias entre el alcance previsto y la versión 1.0.0.
