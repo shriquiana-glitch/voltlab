@@ -1,8 +1,18 @@
 const usd = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
-  maximumFractionDigits: 0,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
 })
+
+const rangeFormat = new Intl.NumberFormat('es-BO', { maximumFractionDigits: 0 })
+const secondsFormat = new Intl.NumberFormat('es-BO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const batteryTimeDeltas = { standard: 0, extended: -0.6 }
+const wheelTimeDeltas = { '18': 0, '20': 0.2 }
+const extraDeltas = {
+  roof: { rangeKm: -10, seconds: 0.1 },
+  audio: { rangeKm: 0, seconds: 0 },
+}
 
 const profiles = {
   city: {
@@ -130,6 +140,24 @@ const styles = `
     box-shadow: inset 0 1px 2px rgba(255,255,255,.6);
   }
   .ev-configurator__empty { margin: 0; color: var(--ev-muted); font-size: .82rem; }
+  .ev-configurator__results {
+    margin-top: 22px;
+    padding: clamp(19px, 3vw, 28px);
+    border: 1px solid #19365a;
+    border-radius: 22px;
+    color: #f6f9ff;
+    background: linear-gradient(125deg, #10233c, #17375e 72%, #1c4678);
+    box-shadow: 0 18px 42px rgba(16, 35, 60, .17);
+  }
+  .ev-configurator__results-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 19px; }
+  .ev-configurator__results-title { margin: 0; color: inherit; font-size: 1.12rem; font-weight: 750; letter-spacing: -.025em; }
+  .ev-configurator__live-tag { display: inline-flex; align-items: center; gap: 7px; color: #c4d8f5; font-size: .76rem; }
+  .ev-configurator__live-tag::before { width: 7px; height: 7px; border-radius: 50%; background: #60d6a4; content: ''; box-shadow: 0 0 0 4px rgba(96, 214, 164, .13); }
+  .ev-configurator__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+  .ev-configurator__metric { min-width: 0; padding: 15px; border: 1px solid rgba(219, 234, 255, .16); border-radius: 15px; background: rgba(255,255,255,.06); }
+  .ev-configurator__metric-label { display: block; min-height: 2.4em; color: #c4d4e9; font-size: .77rem; line-height: 1.35; }
+  .ev-configurator__metric-value { display: block; margin-top: 7px; color: #fff; font-size: clamp(1.1rem, 2.4vw, 1.65rem); font-variant-numeric: tabular-nums; font-weight: 780; letter-spacing: -.045em; white-space: nowrap; }
+  .ev-configurator__result-error { margin: 14px 0 0; color: #ffd9a8; font-size: .82rem; }
   @media (max-width: 760px) {
     .ev-configurator__layout { grid-template-columns: minmax(0, 1fr); }
     .ev-configurator__preview-head { padding: 16px 17px 0; }
@@ -138,6 +166,11 @@ const styles = `
   @media (max-width: 420px) {
     .ev-configurator__preview-head { align-items: flex-start; flex-direction: column; }
     .ev-configurator__choice-copy { align-items: flex-start; flex-direction: column; gap: 1px; }
+    .ev-configurator__results-head { align-items: flex-start; flex-direction: column; }
+    .ev-configurator__metrics { grid-template-columns: minmax(0, 1fr); }
+    .ev-configurator__metric { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .ev-configurator__metric-label { min-height: 0; }
+    .ev-configurator__metric-value { margin-top: 0; font-size: 1.1rem; }
   }
 `
 
@@ -213,6 +246,41 @@ export default function Configurator({ car, config, onChangeConfig }) {
   const extras = Array.isArray(car.extras) ? car.extras : []
   const selectedColor = colors.find((option) => option.id === config?.colorId) ?? colors[0]
   const selectedExtras = Array.isArray(config?.extraIds) ? config.extraIds : []
+  const selectedBattery = batteries.find((option) => option.id === config?.batteryId)
+  const selectedWheel = wheels.find((option) => option.id === config?.wheelId)
+  const configuredExtras = selectedExtras.map((id) => extras.find((option) => option.id === id))
+  const hasUniqueExtras = new Set(selectedExtras).size === selectedExtras.length
+  const configIsValid = Boolean(
+    selectedColor && selectedBattery && selectedWheel && Array.isArray(config?.extraIds) && hasUniqueExtras &&
+    configuredExtras.every(Boolean),
+  )
+  const priceValues = [
+    car.basePrice,
+    selectedColor?.price,
+    selectedBattery?.price,
+    selectedWheel?.price,
+    ...configuredExtras.map((option) => option?.price),
+  ]
+  const extraRangeDeltas = configuredExtras.map((option) => extraDeltas[option?.id]?.rangeKm)
+  const extraTimeDeltas = configuredExtras.map((option) => extraDeltas[option?.id]?.seconds)
+  const rawPrice = configIsValid && priceValues.every(Number.isFinite)
+    ? priceValues.reduce((total, value) => total + value, 0)
+    : null
+  const batteryRangeDelta = selectedBattery?.extraRangeKm
+  const wheelRangeDelta = selectedWheel?.rangeDeltaKm
+  const rawRange = configIsValid && Number.isFinite(car.baseRangeKm) &&
+    Number.isFinite(batteryRangeDelta) && Number.isFinite(wheelRangeDelta) &&
+    extraRangeDeltas.every(Number.isFinite)
+    ? car.baseRangeKm + batteryRangeDelta + wheelRangeDelta + extraRangeDeltas.reduce((total, value) => total + value, 0)
+    : null
+  const rawSeconds = configIsValid && Number.isFinite(car.baseZeroToHundred) &&
+    Number.isFinite(batteryTimeDeltas[selectedBattery?.id]) &&
+    Number.isFinite(wheelTimeDeltas[selectedWheel?.id]) && extraTimeDeltas.every(Number.isFinite)
+    ? car.baseZeroToHundred + batteryTimeDeltas[selectedBattery.id] + wheelTimeDeltas[selectedWheel.id] + extraTimeDeltas.reduce((total, value) => total + value, 0)
+    : null
+  const metrics = [rawPrice, rawRange, rawSeconds].every(Number.isFinite)
+    ? [rawPrice, rawRange, rawSeconds].map((value) => Math.max(0, value))
+    : null
 
   function changeConfig(patch) {
     onChangeConfig?.({
@@ -225,9 +293,10 @@ export default function Configurator({ car, config, onChangeConfig }) {
   }
 
   function toggleExtra(extraId, checked) {
+    const validCurrentExtras = [...new Set(selectedExtras.filter((id) => extras.some((option) => option.id === id)))]
     const nextExtraIds = checked
-      ? [...new Set([...selectedExtras, extraId])]
-      : selectedExtras.filter((id) => id !== extraId)
+      ? [...new Set([...validCurrentExtras, extraId])]
+      : validCurrentExtras.filter((id) => id !== extraId)
     changeConfig({ extraIds: nextExtraIds })
   }
 
@@ -307,6 +376,27 @@ export default function Configurator({ car, config, onChangeConfig }) {
           </fieldset>
         </div>
       </div>
+      <section className="ev-configurator__results" aria-labelledby="ev-configurator-results-title">
+        <div className="ev-configurator__results-head">
+          <h2 className="ev-configurator__results-title" id="ev-configurator-results-title">Tu configuración estimada</h2>
+          <span className="ev-configurator__live-tag">Cálculo en tiempo real</span>
+        </div>
+        <div className="ev-configurator__metrics" aria-live="polite" aria-atomic="true">
+          <div className="ev-configurator__metric">
+            <span className="ev-configurator__metric-label">Precio Total ($)</span>
+            <strong className="ev-configurator__metric-value">{metrics ? usd.format(metrics[0]) : '—'}</strong>
+          </div>
+          <div className="ev-configurator__metric">
+            <span className="ev-configurator__metric-label">Autonomía Estimada (km)</span>
+            <strong className="ev-configurator__metric-value">{metrics ? `${rangeFormat.format(metrics[1])} km` : '—'}</strong>
+          </div>
+          <div className="ev-configurator__metric">
+            <span className="ev-configurator__metric-label">Aceleración 0–100 km/h (seg)</span>
+            <strong className="ev-configurator__metric-value">{metrics ? `${secondsFormat.format(metrics[2])} s` : '—'}</strong>
+          </div>
+        </div>
+        {!metrics && <p className="ev-configurator__result-error" role="status">Selecciona opciones válidas para calcular las prestaciones.</p>}
+      </section>
     </section>
   )
 }
