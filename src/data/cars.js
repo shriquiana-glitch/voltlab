@@ -1,21 +1,36 @@
 // Precios en USD. La primera opción de cada grupo individual viene incluida.
-function createOptions() {
+function createOptions(baseKwh = 60) {
   return {
+    batteryWarranty: '8 años / 160.000 km',
     colors: [
       { id: 'white', name: 'Blanco polar', hex: '#F4F7FA', price: 0 },
       { id: 'blue', name: 'Azul eléctrico', hex: '#2864E8', price: 600 },
+      { id: 'red', name: 'Rojo plasma', hex: '#FF3158', price: 700 },
+      { id: 'green', name: 'Verde láser', hex: '#00E6A0', price: 750 },
+      { id: 'orange', name: 'Naranja solar', hex: '#FF8028', price: 650 },
+      { id: 'purple', name: 'Violeta neón', hex: '#985CFF', price: 850 },
     ],
     batteries: [
-      { id: 'standard', name: 'Estándar', capacityKwh: 60, extraRangeKm: 0, price: 0 },
-      { id: 'extended', name: 'Extendida', capacityKwh: 75, extraRangeKm: 100, price: 5000 },
+      { id: 'standard', name: 'Estándar', capacityKwh: baseKwh, extraRangeKm: 0, price: 0 },
+      { id: 'extended', name: 'Extendida', capacityKwh: baseKwh + 15, extraRangeKm: 100, price: 5000 },
+      { id: 'max', name: 'Gran autonomía', capacityKwh: baseKwh + 25, extraRangeKm: 150, price: 7800 },
     ],
     wheels: [
       { id: '18', name: 'Rines de 18″', rangeDeltaKm: 0, price: 0 },
+      { id: '19', name: 'Rines de 19″', rangeDeltaKm: -10, price: 650 },
       { id: '20', name: 'Rines de 20″', rangeDeltaKm: -20, price: 1200 },
+    ],
+    interiors: [
+      { id: 'graphite', name: 'Tela grafito', price: 0 },
+      { id: 'sand', name: 'Cuero vegano arena', price: 950 },
+      { id: 'sport', name: 'Microfibra deportiva', price: 1450 },
     ],
     extras: [
       { id: 'roof', name: 'Techo panorámico', price: 800 },
       { id: 'audio', name: 'Audio prémium', price: 400 },
+      { id: 'heat', name: 'Asientos calefactables', price: 550 },
+      { id: 'camera', name: 'Cámara de 360°', price: 650 },
+      { id: 'lights', name: 'Iluminación ambiental', price: 300 },
     ],
   }
 }
@@ -29,6 +44,10 @@ export const CARS = [
     basePrice: 30000,
     baseRangeKm: 400,
     baseZeroToHundred: 7.5,
+    reference: 'Volvo EX30 Single Motor',
+    powerHp: 268,
+    drivetrain: 'RWD',
+    fastChargeMin: 26.5,
     ...createOptions(),
   },
   {
@@ -39,6 +58,10 @@ export const CARS = [
     basePrice: 38000,
     baseRangeKm: 360,
     baseZeroToHundred: 6.8,
+    reference: 'Hyundai IONIQ 6 RWD',
+    powerHp: 225,
+    drivetrain: 'RWD',
+    fastChargeMin: 18,
     ...createOptions(),
   },
   {
@@ -49,6 +72,38 @@ export const CARS = [
     basePrice: 44000,
     baseRangeKm: 340,
     baseZeroToHundred: 8.2,
+    reference: 'Kia EV9 AWD',
+    powerHp: 380,
+    drivetrain: 'AWD',
+    fastChargeMin: 24,
     ...createOptions(),
+  },
+  {
+    id: 'gt',
+    name: 'Volt Apex GT',
+    category: 'Crossover GT',
+    tagline: 'Dos motores y una silueta de perfil deportivo.',
+    basePrice: 62000,
+    baseRangeKm: 449,
+    baseZeroToHundred: 3.7,
+    reference: 'Kia EV6 GT',
+    powerHp: 600,
+    drivetrain: 'AWD',
+    fastChargeMin: 18,
+    ...createOptions(84),
+  },
+  {
+    id: 'pickup',
+    name: 'Volt Cargo',
+    category: 'Pickup eléctrica',
+    tagline: 'Doble cabina y caja abierta para llevar tu equipo.',
+    basePrice: 51000,
+    baseRangeKm: 257,
+    baseZeroToHundred: 9,
+    reference: 'Toyota Hilux BEV',
+    powerHp: 193,
+    drivetrain: 'AWD',
+    fastChargeMin: 30,
+    ...createOptions(59.2),
   },
 ]

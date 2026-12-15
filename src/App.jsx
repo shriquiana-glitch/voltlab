@@ -6,36 +6,52 @@ import SavingsAndQuote from './components/SavingsAndQuote.jsx'
 import { CARS } from './data/cars.js'
 import './App.css'
 
-const defaultConfig = { colorId: 'white', batteryId: 'standard', wheelId: '18', extraIds: [] }
-const extraPerformance = {
-  roof: { range: -10, seconds: 0.1 },
-  audio: { range: 0, seconds: 0 },
+function baseConfig(car) {
+  return {
+    colorId: car.colors[0].id,
+    batteryId: car.batteries[0].id,
+    wheelId: car.wheels[0].id,
+    interiorId: car.interiors[0].id,
+    extraIds: [],
+  }
 }
 
 function calculateTotals(car, config) {
   const battery = car.batteries.find((option) => option.id === config.batteryId)
   const color = car.colors.find((option) => option.id === config.colorId)
   const wheels = car.wheels.find((option) => option.id === config.wheelId)
+  const interior = car.interiors.find(option => option.id === (config.interiorId ?? car.interiors[0].id))
   const extras = config.extraIds.map((id) => car.extras.find((option) => option.id === id))
-  if (!battery || !color || !wheels || extras.some((option) => !option) || new Set(config.extraIds).size !== config.extraIds.length) return null
+  if (!interior || !battery || !color || !wheels || extras.some((option) => !option) || new Set(config.extraIds).size !== config.extraIds.length) return null
 
-  const price = car.basePrice + battery.price + color.price + wheels.price + extras.reduce((sum, option) => sum + option.price, 0)
-  const range = car.baseRangeKm + battery.extraRangeKm + wheels.rangeDeltaKm + extras.reduce((sum, option) => sum + (extraPerformance[option.id]?.range ?? 0), 0)
-  const seconds = car.baseZeroToHundred + (battery.id === 'extended' ? -0.6 : 0) + (wheels.id === '20' ? 0.2 : 0) + extras.reduce((sum, option) => sum + (extraPerformance[option.id]?.seconds ?? 0), 0)
-  if (![price, range, seconds, battery.capacityKwh].every(Number.isFinite)) return null
-  return { totalPrice: price, totalRangeKm: range, zeroToHundred: seconds, capacityKwh: battery.capacityKwh }
+  const price = car.basePrice + interior.price + battery.price + color.price + wheels.price + extras.reduce((sum, option) => sum + option.price, 0)
+  const hasRoof = config.extraIds.includes('roof')
+  const range = car.baseRangeKm + battery.extraRangeKm + wheels.rangeDeltaKm - (hasRoof ? 10 : 0)
+  const seconds = car.baseZeroToHundred + ({ standard: 0, extended: -0.6, max: -0.8 })[battery.id]
+    + ({ 18: 0, 19: 0.1, 20: 0.2 })[wheels.id] + (hasRoof ? 0.1 : 0)
+  // Estimación a la misma potencia media de carga que la batería base.
+  const charge = car.fastChargeMin * battery.capacityKwh / car.batteries[0].capacityKwh
+  if (![price, range, seconds, charge, battery.capacityKwh].every(Number.isFinite)) return null
+  return {
+    totalPrice: price,
+    totalRangeKm: range,
+    zeroToHundred: Math.round(seconds * 10) / 10,
+    capacityKwh: battery.capacityKwh,
+    fastChargeMin: Math.round(charge * 10) / 10,
+  }
 }
 
 export default function App() {
   const [selectedCarId, setSelectedCarId] = useState(CARS[0].id)
-  const [config, setConfig] = useState({ ...defaultConfig, extraIds: [] })
+  const [config, setConfig] = useState(() => baseConfig(CARS[0]))
   const car = CARS.find((item) => item.id === selectedCarId) ?? CARS[0]
   const totals = useMemo(() => calculateTotals(car, config), [car, config])
 
   function selectCar(id) {
-    if (!CARS.some((item) => item.id === id) || id === selectedCarId) return
+    const nextCar = CARS.find(item => item.id === id)
+    if (!nextCar || id === selectedCarId) return
     setSelectedCarId(id)
-    setConfig({ ...defaultConfig, extraIds: [] })
+    setConfig(baseConfig(nextCar))
   }
 
   return (
@@ -53,13 +69,14 @@ export default function App() {
       </section>
 
       <section className="content-section" id="catalog">
-        <div className="section-heading"><div><p className="eyebrow">01 / ENCUENTRA TU MODELO</p><h2>Diseñados para moverse</h2><p className="section-description">Tres maneras de descubrir el camino eléctrico.</p></div><span className="model-count">0{CARS.length} MODELOS</span></div>
+        <div className="section-heading"><div><p className="eyebrow">01 / ENCUENTRA TU MODELO</p><h2>Diseñados para moverse</h2><p className="section-description">Cinco maneras de descubrir el camino eléctrico.</p></div><span className="model-count">0{CARS.length} MODELOS</span></div>
         <Catalog cars={CARS} selectedCarId={selectedCarId} onSelectCar={selectCar} />
       </section>
 
       <section className="content-section configuration-section" id="configuration">
         <div className="section-heading"><div><p className="eyebrow">02 / CONFIGURA A TU ESTILO</p><h2>Tu Volt, a tu manera</h2><p className="section-description">Cada elección actualiza precio, autonomía y rendimiento.</p></div><span className="model-count">{car.name.toUpperCase()}</span></div>
-        <Configurator car={car} config={config} onChangeConfig={setConfig} />
+        <Configurator car={car} config={config} totals={totals}
+          onChangeConfig={setConfig} onReset={() => setConfig(baseConfig(car))} />
       </section>
 
       <section className="content-section quote-section" id="quote">
