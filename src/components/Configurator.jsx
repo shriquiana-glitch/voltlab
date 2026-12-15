@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import CarPreviewSvg from './CarPreviewSvg.jsx'
+
 const usd = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
@@ -13,23 +16,6 @@ const extraDeltas = {
   roof: { rangeKm: -10, seconds: 0.1 },
   audio: { rangeKm: 0, seconds: 0 },
 }
-
-const profiles = {
-  city: {
-    roof: 'M174 148 C207 108 244 91 304 88 L374 88 C418 90 451 111 482 147 Z',
-    windows: 'M190 143 C216 111 248 98 304 95 L329 95 L329 143 Z M342 95 L372 95 C410 97 437 116 463 143 H342 Z',
-  },
-  tour: {
-    roof: 'M166 148 C206 111 264 84 329 83 L383 85 C423 88 453 111 483 147 Z',
-    windows: 'M188 143 C224 112 270 93 327 90 L334 90 L334 143 Z M347 91 L381 92 C412 95 437 116 462 143 H347 Z',
-  },
-  terra: {
-    roof: 'M164 148 L184 101 Q188 89 204 89 H381 C422 90 453 111 485 148 Z',
-    windows: 'M181 142 L198 103 Q201 98 210 98 H330 V142 Z M343 98 H379 C412 99 438 117 464 142 H343 Z',
-  },
-}
-
-const shellPath = 'M80 180 Q86 165 111 159 L171 148 C205 112 243 91 304 88 L378 88 C423 90 458 112 493 147 L569 155 Q600 160 609 181 L607 207 H554 C551 179 531 160 504 160 C477 160 457 179 454 207 H272 C269 179 249 160 222 160 C195 160 175 179 172 207 H84 Z'
 
 const styles = `
   .ev-configurator {
@@ -88,6 +74,12 @@ const styles = `
     border-radius: 50%;
     background: var(--ev-swatch, #a9b7c9);
   }
+  .ev-configurator__preview-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 22px 0; }
+  .ev-configurator__view-switch { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid #34464a; border-radius: 9px; background: #0b1317; }
+  .ev-configurator__view-button { min-height: 30px; padding: 0 10px; border: 1px solid transparent; border-radius: 6px; color: #a9b9b5; background: transparent; font-family: inherit; font-size: .72rem; font-weight: 600; line-height: 1.1; cursor: pointer; }
+  .ev-configurator__view-button:hover { color: #eef7f3; }
+  .ev-configurator__view-button[aria-pressed='true'] { border-color: #285c53; color: #64f5d5; background: #64f5d51a; }
+  .ev-configurator__view-button:focus-visible { outline: 2px solid #64f5d5; outline-offset: 2px; }
   .ev-configurator__art { display: block; width: 100%; height: auto; padding: 3px 9px 0; }
   .ev-configurator__preview-foot {
     display: flex;
@@ -161,6 +153,7 @@ const styles = `
   @media (max-width: 760px) {
     .ev-configurator__layout { grid-template-columns: minmax(0, 1fr); }
     .ev-configurator__preview-head { padding: 16px 17px 0; }
+    .ev-configurator__preview-tools { align-items: flex-start; flex-direction: column; padding: 12px 17px 0; }
     .ev-configurator__preview-foot { padding: 0 17px 15px; }
   }
   @media (max-width: 420px) {
@@ -178,8 +171,7 @@ function formatOptionPrice(value) {
   return Number.isFinite(value) ? (value === 0 ? 'Incluido' : `+${usd.format(value)}`) : '—'
 }
 
-function CarPreview({ car, color }) {
-  const profile = profiles[car.id] ?? profiles.tour
+function CarPreview({ car, color, wheelId, view, onChangeView }) {
   const paint = /^#[0-9a-f]{6}$/i.test(color?.hex ?? '') ? color.hex : '#a9b7c9'
 
   return (
@@ -189,44 +181,18 @@ function CarPreview({ car, color }) {
           <span className="ev-configurator__eyebrow">Vista previa</span>
           <strong className="ev-configurator__model-name">{car.name}</strong>
         </div>
+      </div>
+      <div className="ev-configurator__preview-tools">
         <span className="ev-configurator__swatch-note">
           <span className="ev-configurator__swatch-dot" style={{ '--ev-swatch': paint }} aria-hidden="true" />
           {color?.name ?? 'Color disponible'}
         </span>
+        <div className="ev-configurator__view-switch" role="group" aria-label="Ángulo de vista del vehículo">
+          <button type="button" className="ev-configurator__view-button" aria-pressed={view === 'side'} onClick={() => onChangeView('side')}>Vista lateral</button>
+          <button type="button" className="ev-configurator__view-button" aria-pressed={view === 'front3q'} onClick={() => onChangeView('front3q')}>Frontal 3/4</button>
+        </div>
       </div>
-      <svg className="ev-configurator__art" viewBox="0 0 680 300" role="img" aria-label={`Vista lateral ilustrada de ${car.name}`}>
-        <defs>
-          <linearGradient id="ev-wheel-metal" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stopColor="#f8fbff" />
-            <stop offset=".52" stopColor="#9eafc3" />
-            <stop offset="1" stopColor="#e8eef5" />
-          </linearGradient>
-          <linearGradient id="ev-glass" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#8aa3bc" />
-            <stop offset="1" stopColor="#253d58" />
-          </linearGradient>
-        </defs>
-        <ellipse cx="345" cy="244" rx="247" ry="15" fill="#9aadc2" opacity=".18" />
-        <path d="M76 245 H612" stroke="#b8c7d8" strokeWidth="2" strokeLinecap="round" />
-        {[222, 504].map((x) => (
-          <g key={x}>
-            <circle cx={x} cy="207" r="48" fill="#142238" />
-            <circle cx={x} cy="207" r="33" fill="url(#ev-wheel-metal)" />
-            <circle cx={x} cy="207" r="24" fill="#d9e2ec" stroke="#72859c" strokeWidth="2" />
-            <circle cx={x} cy="207" r="8" fill="#60758e" />
-            {[0, 60, 120, 180, 240, 300].map((angle) => (
-              <path key={angle} d={`M${x} 187 L${x} 198`} stroke="#71849a" strokeWidth="4" strokeLinecap="round" transform={`rotate(${angle} ${x} 207)`} />
-            ))}
-          </g>
-        ))}
-        <path d={shellPath} fill={paint} stroke="#263c55" strokeWidth="3" strokeLinejoin="round" />
-        <path d={profile.roof} fill="#fff" opacity=".12" />
-        <path d={profile.windows} fill="url(#ev-glass)" stroke="#344c67" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M337 94 V146 M340 148 V196 M120 162 L168 153 M518 151 L567 160" fill="none" stroke="#344c67" strokeWidth="2" opacity=".65" />
-        <path d="M103 181 H132 M579 178 H602" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
-        <path d="M165 218 H259 M447 218 H541" stroke="#0d1c30" strokeWidth="3" strokeLinecap="round" opacity=".55" />
-        <path d="M281 158 H431" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".35" />
-      </svg>
+      <CarPreviewSvg car={car} colorHex={paint} wheelId={wheelId} view={view} className="ev-configurator__art" />
       <div className="ev-configurator__preview-foot">
         <span>{car.category ?? 'Vehículo eléctrico'}</span>
         <span>Diseño conceptual</span>
@@ -236,6 +202,8 @@ function CarPreview({ car, color }) {
 }
 
 export default function Configurator({ car, config, onChangeConfig }) {
+  const [previewView, setPreviewView] = useState('side')
+
   if (!car) {
     return <section className="ev-configurator" aria-label="Configurador"><p className="ev-configurator__empty">Selecciona un modelo para configurarlo.</p></section>
   }
@@ -304,7 +272,7 @@ export default function Configurator({ car, config, onChangeConfig }) {
     <section className="ev-configurator" aria-label={`Configura tu ${car.name}`}>
       <style>{styles}</style>
       <div className="ev-configurator__layout">
-        <CarPreview car={car} color={selectedColor} />
+        <CarPreview car={car} color={selectedColor} wheelId={config?.wheelId} view={previewView} onChangeView={setPreviewView} />
         <div className="ev-configurator__options">
           <fieldset className="ev-configurator__group">
             <legend className="ev-configurator__legend">Color de carrocería</legend>

@@ -20,6 +20,7 @@ function createOptions() {
   }
 }
 
+// Fictitious demonstration specifications for power, drivetrain, charging and warranty comparison.
 export const CARS = [
   {
     id: 'city',
@@ -29,6 +30,10 @@ export const CARS = [
     basePrice: 30000,
     baseRangeKm: 400,
     baseZeroToHundred: 7.5,
+    powerHp: 170,
+    drivetrain: 'Delantera',
+    fastChargeMinutes: 28,
+    warrantyYears: 8,
     ...createOptions(),
   },
   {
@@ -39,6 +44,10 @@ export const CARS = [
     basePrice: 38000,
     baseRangeKm: 360,
     baseZeroToHundred: 6.8,
+    powerHp: 240,
+    drivetrain: 'Trasera',
+    fastChargeMinutes: 24,
+    warrantyYears: 8,
     ...createOptions(),
   },
   {
@@ -49,6 +58,10 @@ export const CARS = [
     basePrice: 44000,
     baseRangeKm: 340,
     baseZeroToHundred: 8.2,
+    powerHp: 300,
+    drivetrain: 'Integral',
+    fastChargeMinutes: 30,
+    warrantyYears: 8,
     ...createOptions(),
   },
 ]
