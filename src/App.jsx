@@ -1,122 +1,73 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import Catalog from './components/Catalog.jsx'
+import Configurator from './components/Configurator.jsx'
+import SavingsAndQuote from './components/SavingsAndQuote.jsx'
+import { CARS } from './data/cars.js'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+const defaultConfig = { colorId: 'white', batteryId: 'standard', wheelId: '18', extraIds: [] }
+const extraPerformance = {
+  roof: { range: -10, seconds: 0.1 },
+  audio: { range: 0, seconds: 0 },
 }
 
-export default App
+function calculateTotals(car, config) {
+  const battery = car.batteries.find((option) => option.id === config.batteryId)
+  const color = car.colors.find((option) => option.id === config.colorId)
+  const wheels = car.wheels.find((option) => option.id === config.wheelId)
+  const extras = config.extraIds.map((id) => car.extras.find((option) => option.id === id))
+  if (!battery || !color || !wheels || extras.some((option) => !option) || new Set(config.extraIds).size !== config.extraIds.length) return null
+
+  const price = car.basePrice + battery.price + color.price + wheels.price + extras.reduce((sum, option) => sum + option.price, 0)
+  const range = car.baseRangeKm + battery.extraRangeKm + wheels.rangeDeltaKm + extras.reduce((sum, option) => sum + (extraPerformance[option.id]?.range ?? 0), 0)
+  const seconds = car.baseZeroToHundred + (battery.id === 'extended' ? -0.6 : 0) + (wheels.id === '20' ? 0.2 : 0) + extras.reduce((sum, option) => sum + (extraPerformance[option.id]?.seconds ?? 0), 0)
+  if (![price, range, seconds, battery.capacityKwh].every(Number.isFinite)) return null
+  return { totalPrice: price, totalRangeKm: range, zeroToHundred: seconds, capacityKwh: battery.capacityKwh }
+}
+
+export default function App() {
+  const [selectedCarId, setSelectedCarId] = useState(CARS[0].id)
+  const [config, setConfig] = useState({ ...defaultConfig, extraIds: [] })
+  const car = CARS.find((item) => item.id === selectedCarId) ?? CARS[0]
+  const totals = useMemo(() => calculateTotals(car, config), [car, config])
+
+  function selectCar(id) {
+    if (!CARS.some((item) => item.id === id) || id === selectedCarId) return
+    setSelectedCarId(id)
+    setConfig({ ...defaultConfig, extraIds: [] })
+  }
+
+  return (
+    <main className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="#top" aria-label="VoltLab, inicio"><span className="brand-mark">V</span><span>volt<span className="brand-light">lab</span></span></a>
+        <nav aria-label="Navegación principal"><a href="#catalog">Modelos</a><a href="#configuration">Configurador</a><a href="#quote">Cotización</a></nav>
+        <span className="topbar-note"><span className="status-dot" /> Electricidad, a tu manera</span>
+      </header>
+
+      <section className="hero-section" id="top">
+        <div className="hero-copy"><p className="eyebrow">MOVILIDAD ELÉCTRICA, HECHA PARA TI</p><h1>Elige tu próximo<br /><span>impulso.</span></h1><p className="hero-description">Compara modelos, configura cada detalle y descubre cuánto puedes ahorrar en cada kilómetro.</p><a className="button button-primary hero-cta" href="#catalog">Explorar modelos <span aria-hidden="true">↓</span></a></div>
+        <div className="hero-art" aria-hidden="true"><div className="hero-glow" /><img src={heroImg} alt="" /><span className="art-label">ENERGÍA PARA AVANZAR</span><span className="art-orbit orbit-one" /><span className="art-orbit orbit-two" /></div>
+        <div className="hero-stat"><strong>0</strong><span>emisiones en ruta</span><i /></div>
+      </section>
+
+      <section className="content-section" id="catalog">
+        <div className="section-heading"><div><p className="eyebrow">01 / ENCUENTRA TU MODELO</p><h2>Diseñados para moverse</h2><p className="section-description">Tres maneras de descubrir el camino eléctrico.</p></div><span className="model-count">0{CARS.length} MODELOS</span></div>
+        <Catalog cars={CARS} selectedCarId={selectedCarId} onSelectCar={selectCar} />
+      </section>
+
+      <section className="content-section configuration-section" id="configuration">
+        <div className="section-heading"><div><p className="eyebrow">02 / CONFIGURA A TU ESTILO</p><h2>Tu Volt, a tu manera</h2><p className="section-description">Cada elección actualiza precio, autonomía y rendimiento.</p></div><span className="model-count">{car.name.toUpperCase()}</span></div>
+        <Configurator car={car} config={config} onChangeConfig={setConfig} />
+      </section>
+
+      <section className="content-section quote-section" id="quote">
+        <div className="section-heading"><div><p className="eyebrow">03 / CONOCE TUS NÚMEROS</p><h2>Más recorrido. Menos gasto.</h2><p className="section-description">Una estimación sencilla para comparar tu día a día.</p></div></div>
+        <SavingsAndQuote car={car} config={config} totals={totals} />
+      </section>
+
+      <footer className="footer"><a className="brand" href="#top"><span className="brand-mark">V</span><span>volt<span className="brand-light">lab</span></span></a><p>Una nueva forma de recorrer cada día.</p><span>DATOS DE DEMOSTRACIÓN · 2026</span></footer>
+    </main>
+  )
+}
