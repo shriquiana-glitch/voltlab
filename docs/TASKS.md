@@ -1,4 +1,18 @@
-# VoltLab · Tareas del MVP
+# VoltLab · Tareas y pruebas
+
+## Pruebas de v1.1.0
+
+Los identificadores enlazan cada tarea con los resultados del [informe de validación](VALIDATION.md#pruebas-funcionales). Estos estados corresponden a las pruebas de la versión 1.1.0.
+
+| ID | Componente | Tarea de prueba | Verificación | Estado |
+| --- | --- | --- | --- | --- |
+| SVG-01 y SVG-02 | CarPreviewSvg y Configurator | Comparar siluetas, alternar ángulos y modificar el acabado. | Seis trazados distintos con etiquetas correctas y color conservado al cambiar rines. | Completado |
+| CMP-01 a CMP-03 | ModelComparator y App | Comparar dos y tres autos, revisar destacados, elegir uno y cerrar con Escape. | Siete filas correctas, empates visibles y vehículo elegido en la cotización. | Completado |
+| FIN-01 a FIN-03 | SavingsAndQuote | Verificar enganche, plazo y actualización al personalizar. | La cuota inicial, las ocho combinaciones límite y el recálculo coinciden con los valores de control. | Completado |
+| TD-01 y TD-02 | SavingsAndQuote | Probar datos inválidos, confirmar un Test Drive simulado y recargar. | Errores por campo y comprobante temporal con modalidad, sede, fecha y código. | Completado |
+| PIE-01 y PIE-02 | Footer | Inspeccionar contactos, horarios y sedes. Recorrer los enlaces internos. | Destinos de contacto correctos y navegación a las cuatro secciones. | Completado |
+
+## Tareas del MVP
 
 **Tú** corresponde a Anabella y **Miros** a Miroslava. Cada integrante tiene cuatro tareas y diez puntos de esfuerzo estimado. Los puntos expresan complejidad relativa. Las dependencias indican qué debe estar listo para verificar cada entrega. Se puede avanzar con datos de prueba que respeten los contratos del [plan](PLAN.md).
 
