@@ -4,6 +4,7 @@ import Catalog from './components/Catalog.jsx'
 import Configurator from './components/Configurator.jsx'
 import ModelComparator from './components/ModelComparator.jsx'
 import SavingsAndQuote from './components/SavingsAndQuote.jsx'
+import Footer from './components/Footer.jsx'
 import { CARS } from './data/cars.js'
 import './App.css'
 
@@ -50,7 +51,7 @@ export default function App() {
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="#top" aria-label="VoltLab, inicio"><span className="brand-mark">V</span><span>volt<span className="brand-light">lab</span></span></a>
-        <nav aria-label="Navegación principal"><a href="#catalog">Modelos</a><a href="#configuration">Configurador</a><a href="#quote">Cotización</a></nav>
+        <nav aria-label="Navegación principal"><a href="#catalog">Catálogo</a><a href="#configuration">Configurador</a><a href="#quote">Ahorro y financiamiento</a></nav>
         <span className="topbar-note"><span className="status-dot" /> Electricidad, a tu manera</span>
       </header>
 
@@ -77,7 +78,7 @@ export default function App() {
         <SavingsAndQuote car={car} config={config} totals={totals} />
       </section>
 
-      <footer className="footer"><a className="brand" href="#top"><span className="brand-mark">V</span><span>volt<span className="brand-light">lab</span></span></a><p>Una nueva forma de recorrer cada día.</p><span>DATOS DE DEMOSTRACIÓN · 2026</span></footer>
+      <Footer />
     </main>
   )
 }

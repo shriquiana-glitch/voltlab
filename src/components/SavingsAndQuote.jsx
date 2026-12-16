@@ -5,6 +5,9 @@ const GAS_KM_PER_LITER = 12
 const GAS_USD_PER_LITER = 1.2
 const ELECTRICITY_USD_PER_KWH = 0.2
 const GAS_CO2_KG_PER_LITER = 2.31
+const FINANCING_APR = 0.075
+const BRANCHES = ['Showroom Zona Sur', 'Showroom Centro', 'Punto de Carga Norte']
+const TODAY = new Date().toLocaleDateString('en-CA')
 
 const money = new Intl.NumberFormat('en-US', {
   style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2,
@@ -43,11 +46,17 @@ function readQuote() {
 
 export default function SavingsAndQuote({ car, config, totals }) {
   const [monthlyKm, setMonthlyKm] = useState(1000)
+  const [downPaymentPercent, setDownPaymentPercent] = useState(20)
+  const [financingMonths, setFinancingMonths] = useState(48)
   const [savedQuote, setSavedQuote] = useState(() => readQuote().quote)
   const [storageMessage, setStorageMessage] = useState(() => readQuote().error)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [bookingType, setBookingType] = useState('')
+  const [branch, setBranch] = useState('')
+  const [preferredDate, setPreferredDate] = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const [reservation, setReservation] = useState(null)
   const [copied, setCopied] = useState(false)
 
   if (!car || !totals) return <section className="quote-panel"><p>Selecciona un modelo y opciones válidas para ver el ahorro estimado.</p></section>
@@ -58,9 +67,18 @@ export default function SavingsAndQuote({ car, config, totals }) {
   const gasMonthly = monthlyKm / GAS_KM_PER_LITER * GAS_USD_PER_LITER
   const annualSavings = (gasMonthly - electricityMonthly) * 12
   const annualCo2Saved = (monthlyKm / GAS_KM_PER_LITER * GAS_CO2_KG_PER_LITER) * 12
+  const downPayment = totals.totalPrice * downPaymentPercent / 100
+  const principal = totals.totalPrice - downPayment
+  const monthlyRate = FINANCING_APR / 12
+  const monthlyPayment = principal * monthlyRate / (1 - (1 + monthlyRate) ** -financingMonths)
   const nameError = submitted && !name.trim() ? 'Escribe tu nombre para solicitar la reserva.' : ''
   const emailError = submitted && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
     ? 'Ingresa un correo válido, por ejemplo nombre@dominio.com.'
+    : ''
+  const bookingTypeError = submitted && !bookingType ? 'Selecciona una modalidad para continuar.' : ''
+  const branchError = submitted && !branch ? 'Selecciona una sucursal.' : ''
+  const dateError = submitted && (!preferredDate || preferredDate < TODAY)
+    ? 'Elige una fecha de hoy o posterior.'
     : ''
   const summary = [
     `Cotización ${car.name}`,
@@ -70,6 +88,23 @@ export default function SavingsAndQuote({ car, config, totals }) {
     `Ahorro anual estimado: ${money.format(annualSavings)} · ${number.format(annualCo2Saved)} kg de CO₂`,
     `Configuración: ${selectedItems.map(({ option }) => option.name).join(', ')}`,
   ].join('\n')
+
+  function submitReservation(event) {
+    event.preventDefault()
+    setSubmitted(true)
+    setReservation(null)
+    const valid = name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && bookingType && branch && preferredDate && preferredDate >= TODAY
+    if (!valid) return
+    const suffix = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, '0')
+    setReservation({
+      code: `VL-${new Date().getFullYear()}-${suffix}`,
+      name: name.trim(),
+      email: email.trim(),
+      bookingType,
+      branch,
+      preferredDate,
+    })
+  }
 
   function saveQuote() {
     const quote = {
@@ -129,6 +164,19 @@ export default function SavingsAndQuote({ car, config, totals }) {
           <p className="assumptions">Comparación estimada: gasolina a 12 km/L y $1,20/L; electricidad a $0,20/kWh. CO₂ de gasolina: 2,31 kg/L.</p>
         </div>
 
+        <div className="finance-card">
+          <div className="finance-card-heading"><div><p className="eyebrow">PLAN DE FINANCIAMIENTO</p><h3>Una cuota a tu medida</h3></div><span className="finance-apr">7,5% anual*</span></div>
+          <label className="range-label" htmlFor="down-payment">Enganche <strong>{downPaymentPercent}% · {money.format(downPayment)}</strong></label>
+          <input id="down-payment" type="range" min="10" max="50" step="1" value={downPaymentPercent} onChange={(event) => setDownPaymentPercent(Number(event.target.value))} />
+          <div className="range-ends"><span>10%</span><span>50%</span></div>
+          <label className="term-label" htmlFor="financing-term">Plazo</label>
+          <select id="financing-term" value={financingMonths} onChange={(event) => setFinancingMonths(Number(event.target.value))}>
+            {[24, 36, 48, 60].map((months) => <option key={months} value={months}>{months} meses</option>)}
+          </select>
+          <div className="monthly-payment"><span>Cuota mensual estimada</span><strong>{money.format(monthlyPayment)}<small>/mes</small></strong></div>
+          <p className="assumptions">Financiamiento calculado sobre {money.format(principal)}. *Tasa anual fija referencial para esta simulación; no incluye comisiones.</p>
+        </div>
+
         <div className="quote-breakdown">
           <h3>Tu configuración</h3>
           <p className="quote-car-name">{car.name}</p>
@@ -146,13 +194,24 @@ export default function SavingsAndQuote({ car, config, totals }) {
         <p className="status-message" role="status">{storageMessage}</p>
       </div>
 
-      <form className="reservation-form" noValidate onSubmit={(event) => { event.preventDefault(); setSubmitted(true) }}>
-        <div><p className="eyebrow">SIGUIENTE PASO</p><h3>Solicitar una reserva</h3><p className="form-note">Deja tus datos para preparar tu solicitud. Esta demostración no envía información.</p></div>
+      <form className="reservation-form" noValidate onSubmit={submitReservation}>
+        <div className="reservation-intro"><p className="eyebrow">SIGUIENTE PASO</p><h3>Tu próxima experiencia VoltLab</h3><p className="form-note">Solicita tu cotización o reserva una visita de manejo.</p></div>
         <div className="form-fields">
-          <label>Nombre<input value={name} onChange={(event) => setName(event.target.value)} aria-invalid={Boolean(nameError)} aria-describedby={nameError ? 'name-error' : undefined} placeholder="Tu nombre" />{nameError && <span className="field-error" id="name-error">{nameError}</span>}</label>
-          <label>Correo electrónico<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} aria-invalid={Boolean(emailError)} aria-describedby={emailError ? 'email-error' : undefined} placeholder="nombre@dominio.com" />{emailError && <span className="field-error" id="email-error">{emailError}</span>}</label>
+          <label>Nombre<input value={name} onChange={(event) => setName(event.target.value)} aria-invalid={Boolean(nameError)} aria-describedby={nameError ? 'name-error' : undefined} placeholder="Tu nombre" autoComplete="name" />{nameError && <span className="field-error" id="name-error">{nameError}</span>}</label>
+          <label>Correo electrónico<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} aria-invalid={Boolean(emailError)} aria-describedby={emailError ? 'email-error' : undefined} placeholder="nombre@dominio.com" autoComplete="email" />{emailError && <span className="field-error" id="email-error">{emailError}</span>}</label>
+          <label>Modalidad<select value={bookingType} onChange={(event) => setBookingType(event.target.value)} aria-invalid={Boolean(bookingTypeError)} aria-describedby={bookingTypeError ? 'booking-type-error' : undefined}>
+            <option value="">Selecciona una modalidad</option>
+            <option value="Solicitar Cotización PDF/Email">Solicitar Cotización PDF/Email</option>
+            <option value="Agendar Test Drive presencial">Agendar Test Drive presencial</option>
+          </select>{bookingTypeError && <span className="field-error" id="booking-type-error">{bookingTypeError}</span>}</label>
+          <label>Sucursal<select value={branch} onChange={(event) => setBranch(event.target.value)} aria-invalid={Boolean(branchError)} aria-describedby={branchError ? 'branch-error' : undefined}>
+            <option value="">Selecciona una sucursal</option>
+            {BRANCHES.map((item) => <option key={item} value={item}>{item}</option>)}
+          </select>{branchError && <span className="field-error" id="branch-error">{branchError}</span>}</label>
+          <label>Fecha preferida<input type="date" min={TODAY} value={preferredDate} onChange={(event) => setPreferredDate(event.target.value)} aria-invalid={Boolean(dateError)} aria-describedby={dateError ? 'date-error' : undefined} />{dateError && <span className="field-error" id="date-error">{dateError}</span>}</label>
         </div>
-        <div className="button-row"><button type="submit" className="button button-primary">Validar solicitud</button><button type="button" className="button button-secondary" onClick={copySummary}>Copiar resumen</button>{copied && <span className="copy-status" role="status">Resumen copiado</span>}{submitted && !nameError && !emailError && <span className="copy-status" role="status">Solicitud validada. Esta demostración no la envía.</span>}</div>
+        <div className="button-row"><button type="submit" className="button button-primary">Confirmar solicitud</button><button type="button" className="button button-secondary" onClick={copySummary}>Copiar resumen</button>{copied && <span className="copy-status" role="status">Resumen copiado</span>}</div>
+        {reservation && <div className="reservation-receipt" role="status" aria-live="polite"><span className="receipt-check">✓</span><div><p className="eyebrow">SOLICITUD CONFIRMADA</p><h3>{reservation.bookingType}</h3><p>{reservation.name} · {reservation.email}</p><p>{reservation.branch} · {reservation.preferredDate}</p><strong className="reservation-code">{reservation.code}</strong><small>Guarda este código para consultar tu solicitud.</small></div></div>}
       </form>
     </section>
   )
