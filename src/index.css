@@ -1,28 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap');
+
 :root {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --bg: #0a1013;
-  --surface: #10191d;
-  --line: #253438;
-  --text: #edf4f1;
-  --muted: #91a09b;
-  --mint: #64f5d5;
-  color: var(--text);
-  background: var(--bg);
+  font-family: 'DM Sans', 'Avenir Next', Avenir, system-ui, sans-serif;
+  color: #171717;
+  background: #F8F7F4;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
-  font-weight: 400;
-  scroll-behavior: smooth;
+  color-scheme: light;
+
+  --paper: #F8F7F4;
+  --white: #FFFFFF;
+  --charcoal: #171717;
+  --graphite: #333333;
+  --line: #E5E5E5;
+  --champagne: #B5A48B;
+  --muted: #716E68;
+  --sans: 'DM Sans', 'Avenir Next', Avenir, system-ui, sans-serif;
+  --serif: 'Playfair Display', 'Iowan Old Style', Baskerville, Georgia, serif;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 }
+
 * { box-sizing: border-box; }
-body { min-width: 320px; min-height: 100vh; margin: 0; background: radial-gradient(ellipse at 50% -20%, #1d3032 0%, var(--bg) 50%); }
-body, button, input { font-family: var(--sans); }
-button, input { font: inherit; }
+html { min-width: 320px; scroll-behavior: smooth; scroll-padding-top: 84px; }
+body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--paper); }
+body, button, input, select { font-family: var(--sans); }
+button, input, select { font-size: inherit; }
+button { color: inherit; }
+img { display: block; max-width: 100%; }
 a { color: inherit; }
-:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
-::selection { color: #07130f; background: var(--mint); }
-#root { min-height: 100vh; }
+::selection { color: var(--charcoal); background: #D9CCB8; }
+:focus-visible { outline: 2px solid #8C7452; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

@@ -27,6 +27,22 @@ function maximumRange(car) {
   return car.baseRangeKm + batteryGain + wheelGain
 }
 
+function fastestAcceleration(car) {
+  if (!Number.isFinite(car.baseZeroToHundred)) return null
+  const adjustments = (car.batteries ?? []).map((battery) => (
+    Number.isFinite(battery.accelerationDelta) ? battery.accelerationDelta : 0
+  ))
+  return Math.max(0, car.baseZeroToHundred + Math.min(0, ...adjustments))
+}
+
+function maximumPower(car) {
+  if (!Number.isFinite(car.powerHp)) return null
+  const additions = (car.batteries ?? []).map((battery) => (
+    Number.isFinite(battery.powerDeltaHp) ? battery.powerDeltaHp : 0
+  ))
+  return car.powerHp + Math.max(0, ...additions)
+}
+
 const comparisonRows = [
   {
     id: 'price',
@@ -37,7 +53,7 @@ const comparisonRows = [
   },
   {
     id: 'range',
-    label: 'Autonomía máxima',
+    label: 'Autonomía eléctrica máxima',
     direction: 'max',
     value: maximumRange,
     format: (value) => Number.isFinite(value) ? `${integerFormat.format(value)} km` : 'No disponible',
@@ -46,14 +62,14 @@ const comparisonRows = [
     id: 'acceleration',
     label: '0–100 km/h',
     direction: 'min',
-    value: (car) => car.baseZeroToHundred,
+    value: fastestAcceleration,
     format: (value) => Number.isFinite(value) ? `${accelerationFormat.format(value)} s` : 'No disponible',
   },
   {
     id: 'power',
     label: 'Potencia',
     direction: 'max',
-    value: (car) => car.powerHp,
+    value: maximumPower,
     format: (value) => Number.isFinite(value) ? `${integerFormat.format(value)} HP` : 'No disponible',
   },
   {
@@ -61,19 +77,19 @@ const comparisonRows = [
     label: 'Tracción',
     direction: 'max',
     score: (value) => tractionScore[value] ?? 0,
-    value: (car) => car.drivetrain,
+    value: (car) => car.maxDrivetrain ?? car.drivetrain,
     format: (value) => value ? `${value} (${value === 'Integral' ? 'AWD' : value === 'Trasera' ? 'RWD' : 'FWD'})` : 'No disponible',
   },
   {
     id: 'charge',
-    label: 'Carga rápida (10–80%)',
+    label: 'Carga rápida DC (minutos)',
     direction: 'min',
     value: (car) => car.fastChargeMinutes,
     format: (value) => Number.isFinite(value) ? `${integerFormat.format(value)} min` : 'No disponible',
   },
   {
     id: 'warranty',
-    label: 'Garantía',
+    label: 'Garantía de batería',
     direction: 'max',
     value: (car) => car.warrantyYears,
     format: (value) => Number.isFinite(value) ? `${integerFormat.format(value)} años` : 'No disponible',
@@ -141,7 +157,7 @@ export default function ModelComparator({ cars, selectedCarId, onClose, onConfig
           <div>
             <p className="eyebrow">COMPARA TU PRÓXIMO VOLT</p>
             <h2 id="model-comparator-title">Comparar modelos</h2>
-            <p className="model-comparator__intro">Elige dos o tres modelos para ver sus diferencias lado a lado.</p>
+          <p className="model-comparator__intro">Elige dos o tres modelos BYD de la gama boliviana para ver sus especificaciones lado a lado.</p>
           </div>
           <button type="button" className="model-comparator__close" aria-label="Cerrar comparación" onClick={onClose} autoFocus>×</button>
         </header>
@@ -207,8 +223,9 @@ export default function ModelComparator({ cars, selectedCarId, onClose, onConfig
         </div>
 
         <p className="model-comparator__note">
-          Precio, aceleración y minutos: menos es mejor. Autonomía, potencia y garantía: más es mejor.
-          En tracción se destaca la integral por su capacidad en superficies variables. Especificaciones de demostración.
+          Los precios son simulados. Las fichas técnicas corresponden a versiones y ciclos indicados por cada fuente y pueden variar por mercado.
+          Potencia, autonomía y aceleración muestran la versión más capaz cuando hay varias. La garantía indicada corresponde a la batería BYD (8 años/150.000 km); la unidad motriz tiene otra cobertura.
+          En tracción se destaca la integral. Consulta la versión boliviana antes de decidir.
         </p>
       </section>
     </dialog>

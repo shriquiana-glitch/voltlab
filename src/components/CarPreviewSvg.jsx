@@ -75,7 +75,8 @@ function categoryFor(car) {
 }
 
 function Rim({ x, y, wheelId, radius = 38, oval = false }) {
-  const spokeCount = wheelId === '20' ? 10 : 5
+  const premiumRim = wheelId === '20' || wheelId === 'custom'
+  const spokeCount = premiumRim ? 10 : 5
   const scaleX = oval ? 0.76 : 1
 
   return (
@@ -88,8 +89,8 @@ function Rim({ x, y, wheelId, radius = 38, oval = false }) {
           key={index}
           d={`M0 ${-radius * 0.58} L0 ${-radius * 0.16}`}
           transform={`rotate(${(360 / spokeCount) * index})`}
-          stroke={wheelId === '20' ? '#d5e2df' : '#b9cbc5'}
-          strokeWidth={wheelId === '20' ? '3.2' : '4.5'}
+          stroke={premiumRim ? '#d5d0c6' : '#c2beb5'}
+          strokeWidth={premiumRim ? '3.2' : '4.5'}
           strokeLinecap="round"
         />
       ))}
@@ -99,7 +100,7 @@ function Rim({ x, y, wheelId, radius = 38, oval = false }) {
 }
 
 function SideView({ profile, paint, wheelId, lampFilter }) {
-  const rimRadius = wheelId === '20' ? 31 : 28
+  const rimRadius = wheelId === '20' || wheelId === 'custom' ? 31 : 28
 
   return (
     <>
@@ -111,8 +112,8 @@ function SideView({ profile, paint, wheelId, lampFilter }) {
       <path d={profile.glass} fill="url(#car-glass)" stroke="#74918c" strokeWidth="1.5" strokeLinejoin="round" />
       <path d="M177 112 Q223 99 276 103 L255 110 Q214 109 186 124 Z" fill="#effffc" opacity=".3" />
       <path d={profile.seam} fill="none" stroke="#19302f" strokeWidth="2" opacity=".72" />
-      <path d="M96 165 L133 157" stroke="#bffff1" strokeWidth="7" strokeLinecap="round" filter={`url(#${lampFilter})`} />
-      <path d="M96 165 L133 157" stroke="#e6fff9" strokeWidth="3" strokeLinecap="round" />
+      <path d="M96 165 L133 157" stroke="#f0dfae" strokeWidth="7" strokeLinecap="round" filter={`url(#${lampFilter})`} />
+      <path d="M96 165 L133 157" stroke="#fff8e8" strokeWidth="3" strokeLinecap="round" />
       <path d="M529 164 L551 169" stroke="#ff866e" strokeWidth="5" strokeLinecap="round" filter={`url(#${lampFilter})`} />
       <path d="M529 164 L551 169" stroke="#ffd1c7" strokeWidth="2" strokeLinecap="round" />
       <path d="M156 187 Q302 202 449 188" fill="none" stroke="#f5fffc" strokeWidth="2" opacity=".28" />
@@ -122,7 +123,7 @@ function SideView({ profile, paint, wheelId, lampFilter }) {
 }
 
 function ThreeQuarterView({ profile, paint, wheelId, lampFilter }) {
-  const rimRadius = wheelId === '20' ? 30 : 27
+  const rimRadius = wheelId === '20' || wheelId === 'custom' ? 30 : 27
 
   return (
     <>
@@ -133,8 +134,8 @@ function ThreeQuarterView({ profile, paint, wheelId, lampFilter }) {
       <path d={profile.glass} fill="url(#car-glass)" stroke="#74918c" strokeWidth="1.5" strokeLinejoin="round" />
       <path d="M175 129 Q205 105 253 101 L297 103 L270 113 Q220 112 183 139 Z" fill="#effffc" opacity=".31" />
       <path d={profile.seam} fill="none" stroke="#19302f" strokeWidth="2" opacity=".76" />
-      <path d="M91 168 Q113 158 138 162 L151 172 Q127 180 105 183 Z" fill="#bffff1" filter={`url(#${lampFilter})`} />
-      <path d="M95 169 Q116 162 139 165 L148 172 Q126 178 105 180 Z" fill="#eafffa" />
+      <path d="M91 168 Q113 158 138 162 L151 172 Q127 180 105 183 Z" fill="#f0dfae" filter={`url(#${lampFilter})`} />
+      <path d="M95 169 Q116 162 139 165 L148 172 Q126 178 105 180 Z" fill="#fff8e8" />
       <path d="M458 141 L487 150" stroke="#ff866e" strokeWidth="5" strokeLinecap="round" filter={`url(#${lampFilter})`} />
       <Rim x={180} y={211} wheelId={wheelId} radius={rimRadius + 3} oval />
       <path d="M120 198 L170 211 M365 205 L427 213" stroke="#07100f" strokeWidth="3" opacity=".76" />
@@ -146,7 +147,7 @@ function ThreeQuarterView({ profile, paint, wheelId, lampFilter }) {
 export default function CarPreviewSvg({ car, colorHex, wheelId, view = 'side', className = '' }) {
   const category = categoryFor(car)
   const profile = silhouettes[category]
-  const paint = /^#[0-9a-f]{6}$/i.test(colorHex ?? '') ? colorHex : '#3a8f87'
+  const paint = /^#[0-9a-f]{6}$/i.test(colorHex ?? '') ? colorHex : '#777A7A'
   const mode = view === 'front3q' ? 'threeQuarter' : 'side'
   const lampFilter = 'car-lamp-glow'
   const viewLabel = view === 'front3q' ? 'vista frontal tres cuartos' : 'vista lateral'
