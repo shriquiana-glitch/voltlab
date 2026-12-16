@@ -118,3 +118,47 @@
   .savings-layout { grid-template-columns:1fr; }.quote-panel { padding:15px; }.saved-quote { align-items:flex-start; flex-direction:column; gap:12px; }.reservation-form { grid-template-columns:1fr; gap:14px; }.reservation-form > .button-row { grid-column:auto; }.form-fields { grid-template-columns:1fr; }.footer { flex-wrap:wrap; }.footer p { order:3; width:100%; margin:0; }
 }
 @media (max-width:420px) { .topbar nav { gap:9px; }.topbar nav a { font-size:10px; }.brand { font-size:17px; }.brand-mark { width:26px; height:26px; }.quote-performance { flex-direction:column; gap:5px; } }
+
+.savings-layout { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.finance-card { min-width:0; padding:20px; border:1px solid #365b54; border-radius:12px; background:linear-gradient(155deg,#10201f,#0c1518 68%); }
+.finance-card-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:20px; }
+.finance-card-heading .eyebrow { margin-bottom:7px; }
+.finance-card h3 { margin:0; color:#edf4f1; font-size:14px; }
+.finance-apr { padding:6px 7px; border:1px solid #35564f; border-radius:6px; color:#9df3df; background:#64f5d50d; font:10px var(--mono); white-space:nowrap; }
+.finance-card input[type=range] { width:100%; margin:21px 0 5px; accent-color:var(--mint); cursor:pointer; }
+.term-label { display:block; margin:21px 0 8px; color:#b3c0bc; font-size:11px; }
+.finance-card select,.form-fields select { width:100%; min-width:0; padding:11px 12px; border:1px solid #34464a; border-radius:7px; outline:none; background:#0b1215; color:#f0f5f3; font:12px var(--sans); }
+.finance-card select:focus,.form-fields select:focus { border-color:var(--mint); box-shadow:0 0 0 3px #64f5d51b; }
+.monthly-payment { display:flex; flex-direction:column; gap:6px; margin-top:18px; padding-top:15px; border-top:1px solid #2c403e; color:#a6b4af; font-size:11px; }
+.monthly-payment strong { color:var(--mint); font-size:26px; line-height:1.2; letter-spacing:-.04em; white-space:nowrap; }
+.monthly-payment small { padding-left:4px; color:#9aaca5; font-size:11px; font-weight:450; letter-spacing:0; }
+.form-fields label { align-content:start; }
+.form-fields select[aria-invalid=true] { border-color:#ff9b82; }
+.reservation-receipt { grid-column:1/-1; display:flex; align-items:flex-start; gap:15px; margin-top:2px; padding:18px; border:1px solid #347866; border-radius:11px; background:linear-gradient(120deg,#10332b,#0d1d1b); }
+.receipt-check { display:grid; width:34px; height:34px; flex:none; place-items:center; border-radius:50%; color:#072019; background:var(--mint); font-size:19px; font-weight:800; }
+.reservation-receipt .eyebrow { margin:0 0 6px; }
+.reservation-receipt h3 { margin:0 0 7px; color:#edfff9; font-size:15px; }
+.reservation-receipt p:not(.eyebrow) { margin:4px 0; color:#b5cac2; font-size:11px; }
+.reservation-code { display:inline-block; margin-top:9px; padding:7px 10px; border:1px dashed #4ca88e; border-radius:6px; color:var(--mint); background:#061c17; font:700 14px var(--mono); letter-spacing:.08em; }
+.reservation-receipt small { display:block; margin-top:7px; color:#90aaa1; font-size:10px; }
+.corporate-footer { margin-top:10px; padding:35px clamp(0px,2vw,20px) 0; border-top:1px solid #293a3e; background:linear-gradient(180deg,#0e171a,#0a1013 90%); }
+.footer-main { display:grid; grid-template-columns:1.25fr .8fr 1fr 1.1fr; gap:28px; padding-bottom:34px; }
+.footer-about .brand { font-size:19px; }
+.brand-ev { margin-left:3px; color:var(--mint); font-size:10px; font-weight:600; letter-spacing:.08em; }
+.footer-about > p { max-width:270px; margin:16px 0 12px; color:#a0afaa; font-size:12px; line-height:1.8; }
+.footer-demo-note { color:#91a19b; font-size:9px; line-height:1.6; }
+.footer-links,.footer-contact,.footer-showrooms { display:flex; flex-direction:column; align-items:flex-start; gap:11px; }
+.footer-main h2 { margin:2px 0 4px; color:#f0f6f3; font-size:12px; letter-spacing:.01em; font-weight:650; }
+.footer-links a,.footer-contact a { color:#c0ccc7; font-size:11px; text-decoration:none; line-height:1.5; }
+.footer-links a:hover,.footer-contact a:hover { color:var(--mint); }
+.footer-contact p { margin:0; color:#a5b3ae; font-size:11px; line-height:1.65; }
+.showroom-address { display:grid; gap:4px; }
+.showroom-address strong { color:#d5dfdb; font-size:10px; font-weight:600; }
+.showroom-address span { color:#a9b7b2; font-size:10px; line-height:1.4; }
+.footer-bottom { display:flex; justify-content:space-between; align-items:center; gap:15px; min-height:49px; border-top:1px solid #243236; }
+.footer-brand-mini { color:#b9c7c2; font-size:10px; font-weight:700; text-decoration:none; }
+.footer-bottom p { margin:0; color:#a5b3ae; font-size:10px; }
+.footer-bottom > span { color:#879690; font:9px var(--mono); letter-spacing:.06em; }
+@media (max-width:900px) { .footer-main { grid-template-columns:repeat(2,minmax(0,1fr)); gap:25px 30px; } }
+@media (max-width:760px) { .savings-layout { grid-template-columns:1fr; }.reservation-form { grid-template-columns:1fr; }.reservation-form > .button-row { grid-column:1; }.reservation-receipt { grid-column:1; }.footer-main { grid-template-columns:1fr 1fr; gap:25px 18px; }.footer-bottom { flex-wrap:wrap; padding:12px 0; }.footer-bottom > span { width:100%; } }
+@media (max-width:480px) { .footer-main { grid-template-columns:1fr; }.finance-card,.savings-card,.quote-breakdown { padding:16px; }.reservation-receipt { padding:14px; } }
