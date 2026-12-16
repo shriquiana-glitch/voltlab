@@ -19,6 +19,7 @@ function getConfigItems(car, config) {
     ['Batería', car.batteries, config?.batteryId],
     ['Color', car.colors, config?.colorId],
     ['Rines', car.wheels, config?.wheelId],
+    ['Interior', car.interiors, config?.interiorId ?? car.interiors[0].id],
   ]
   const items = groups.map(([group, options, id]) => ({
     group,
@@ -61,8 +62,9 @@ export default function SavingsAndQuote({ car, config, totals }) {
 
   if (!car || !totals) return <section className="quote-panel"><p>Selecciona un modelo y opciones válidas para ver el ahorro estimado.</p></section>
 
+  const savedInterior = savedQuote?.configuration?.find?.(item => item?.group === 'Interior')?.name
   const selectedItems = getConfigItems(car, config)
-  const capacityKwh = car.batteries?.find((battery) => battery.id === config?.batteryId)?.capacityKwh
+  const { capacityKwh } = totals
   const electricityMonthly = monthlyKm * capacityKwh / totals.totalRangeKm * ELECTRICITY_USD_PER_KWH
   const gasMonthly = monthlyKm / GAS_KM_PER_LITER * GAS_USD_PER_LITER
   const annualSavings = (gasMonthly - electricityMonthly) * 12
@@ -188,7 +190,7 @@ export default function SavingsAndQuote({ car, config, totals }) {
 
       <div className="quote-actions">
         <div className="saved-quote">
-          <div><h3>Cotización guardada</h3>{savedQuote ? <p>{savedQuote.car.name} · {money.format(savedQuote.totals.totalPrice)} · {new Date(savedQuote.savedAt).toLocaleDateString()}</p> : <p>Aún no tienes una cotización guardada.</p>}</div>
+          <div><h3>Cotización guardada</h3>{savedQuote ? <p>{savedQuote.car.name} · {money.format(savedQuote.totals.totalPrice)} · {new Date(savedQuote.savedAt).toLocaleDateString()} · Interior {savedInterior || 'de serie'}</p> : <p>Aún no tienes una cotización guardada.</p>}</div>
           <div className="button-row"><button type="button" className="button button-secondary" onClick={saveQuote}>Guardar cotización</button><button type="button" className="button button-quiet" onClick={retrieveQuote}>Recuperar</button></div>
         </div>
         <p className="status-message" role="status">{storageMessage}</p>

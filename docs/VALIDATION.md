@@ -1,20 +1,21 @@
 # VoltLab · Validación de v1.1.0
 
-**15 de diciembre de 2026 · Rama `release/v1.1.0` · Código evaluado `dcceea6`**
+**15 de diciembre de 2026 · Rama `release/v1.1.0` · Integración de `6c2a430` con `bf935ee`**
 
 Se verificaron las cinco funcionalidades de la [lista de tareas](TASKS.md) sobre la compilación de producción. `npm run build` terminó sin errores con Vite 8.4.3 y 26 módulos transformados. Las pruebas se ejecutaron con Playwright Core y Chrome 159 en un perfil temporal.
 
-Para repetirlas, ejecutar `npm run build` y `npm run preview`, abrir la URL local y empezar con Volt City sin personalizar. Esta rama incluye City, Tour y Terra. El informe de v1.0.0 se conserva al final como antecedente. Sus criterios CA-01 a CA-08 no se volvieron a evaluar en su totalidad.
+Para repetirlas, ejecutar `npm run build` y `npm run preview`, abrir la URL local y empezar con Volt City sin personalizar. El catálogo integrado incluye City, Tour, Terra, Apex GT y Cargo. El informe de v1.0.0 se conserva al final como antecedente. Sus criterios CA-01 a CA-08 no se volvieron a evaluar en su totalidad.
 
 ## Pruebas funcionales
 
 | ID | Pasos | Resultado esperado y observado | Estado |
 | --- | --- | --- | --- |
-| SVG-01 | Elegir cada modelo y alternar entre Vista lateral y Frontal 3/4. | Se obtienen seis conjuntos distintos de trazados SVG. El nombre accesible identifica el modelo y el ángulo en cada caso. | Cumple |
-| SVG-02 | En Terra frontal, seleccionar azul eléctrico y rines de 20 pulgadas. | El SVG conserva el color elegido después de cambiar los rines. Se comprobó el código `#2864E8`. | Cumple |
-| CMP-01 | Desde City, abrir Comparar modelos, añadir Terra y retirar City. | Las dos selecciones iniciales están protegidas contra desmarcado. Al añadir Terra se muestran tres columnas de vehículos. Al quitar City quedan Tour y Terra. | Cumple |
-| CMP-02 | Comparar las siete filas de los tres modelos. | City destaca en precio y autonomía máxima (30 000 USD y 500 km), Tour en aceleración y carga (6,8 s y 24 min) y Terra en potencia y tracción (300 HP y AWD). Los tres empatan en garantía de 8 años. | Cumple |
-| CMP-03 | Pulsar «Configurar este» en Terra. Reabrir la comparación y pulsar Escape. | La cotización cambia a Volt Terra. Escape cierra el diálogo. | Cumple |
+| SVG-01 | Elegir cada modelo y alternar entre Vista lateral y Frontal 3/4. | Se obtienen diez trazados distintos. El nombre accesible identifica el modelo y el ángulo en cada caso. | Cumple |
+| SVG-02 | En Cargo frontal, seleccionar azul eléctrico y rines de 20 pulgadas. | El SVG conserva el color elegido después de cambiar los rines. Se comprobó el código `#2864E8`. | Cumple |
+| CMP-01 | Desde City, abrir Comparar modelos y añadir Terra. | Con dos modelos no se puede retirar ninguno. Con tres quedan deshabilitados los dos restantes. | Cumple |
+| CMP-02 | Comparar las siete filas de City, Tour y Terra. Sustituir City por Apex GT y Tour por Cargo. | En el primer grupo destacan City (30 000 USD y 550 km), Tour (6,8 s y 24 min) y Terra (300 HP y AWD). En el segundo, Apex GT alcanza 599 km, 600 HP, 3,7 s y 18 min. Todos muestran 8 años de garantía. | Cumple |
+| CMP-03 | Retirar Terra y pulsar «Configurar este» en Cargo. Reabrir la comparación y pulsar Escape. | La cotización cambia a Volt Cargo. Escape cierra el diálogo. | Cumple |
+| INT-01 | En Cargo elegir violeta, batería de gran autonomía, rines de 20 pulgadas, interior deportivo y los cinco extras. Guardar, restablecer y recargar. | La vista fija y la cotización coinciden en 65 000 USD. Se muestran 377 km, 8,5 s y 42,7 min. Restablecer devuelve el precio a 51 000 USD. La copia guardada conserva los 65 000 USD y el interior deportivo al recargar. | Cumple |
 | FIN-01 | Elegir City base, 20 % de enganche y 48 meses. | De 30 000 USD se descuentan 6000 USD. El capital de 24 000 USD genera una cuota de 580,29 USD al 7,5 % anual de la simulación. | Cumple |
 | FIN-02 | Probar los dos extremos del enganche con los cuatro plazos. | Las ocho cuotas coinciden al centavo con el cálculo de control de la tabla inferior. | Cumple |
 | FIN-03 | Con 50 % y 60 meses, cambiar City blanco a azul. | El capital pasa a 15 300 USD y la cuota cambia de 300,57 a 306,58 USD al mes. | Cumple |
