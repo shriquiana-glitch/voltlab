@@ -1,6 +1,7 @@
 # VoltLab
 
 VoltLab es una concesionaria virtual de autos eléctricos. Permite comparar dos o tres modelos entre Volt City, Volt Tour, Volt Terra, Volt Apex GT y Volt Cargo, personalizar el equipamiento, simular cuotas y guardar una cotización en el navegador. Los precios en USD y las prestaciones son datos ficticios de demostración.
+**Demo en vivo:** [https://voltlab-lemon.vercel.app/](https://voltlab-lemon.vercel.app/)
 
 ## Ejecución local
 
