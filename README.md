@@ -1,6 +1,6 @@
 # VoltLab
 
-VoltLab es una concesionaria virtual de autos eléctricos. Permite comparar el compacto Volt City, el sedán Volt Tour y el SUV Volt Terra, personalizar el equipamiento y guardar una cotización en el navegador. Los precios en USD y las prestaciones son datos ficticios de demostración.
+VoltLab es una concesionaria virtual de autos eléctricos. Permite comparar dos o tres modelos entre Volt City, Volt Tour, Volt Terra, Volt Apex GT y Volt Cargo, personalizar el equipamiento, simular cuotas y guardar una cotización en el navegador. Los precios en USD y las prestaciones son datos ficticios de demostración.
 
 ## Ejecución local
 
@@ -22,11 +22,11 @@ Abre la dirección que Vite muestre en la terminal, normalmente http://localhost
 ## Cómo probar VoltLab
 
 1. Selecciona un modelo. Al cambiar de auto se restablece el equipamiento base y se conservan los kilómetros mensuales.
-2. Elige color, batería, rines y extras. Compara el precio, la autonomía y el tiempo de 0 a 100 km/h antes y después de cada cambio.
+2. Alterna entre las dos vistas y elige color, batería, rines, interior y extras. Compara el precio, la autonomía y el tiempo de 0 a 100 km/h antes y después de cada cambio.
 3. Ajusta el recorrido entre 200 y 3000 km mensuales. El simulador estima el ahorro anual con valores fijos de 12 km/L, 1,20 USD/L de gasolina y 0,20 USD/kWh de electricidad.
 4. Pulsa **Guardar cotización**. Cada guardado reemplaza la copia anterior en `localStorage` bajo la clave `voltlab.quote.v1`. **Recuperar** consulta el resumen sin cambiar las opciones actuales. Usa el mismo navegador y la misma dirección, incluido el puerto.
 
-El formulario de reserva solo valida nombre y correo en pantalla. La aplicación no envía solicitudes ni incluye esos datos en la cotización.
+El formulario de Test Drive valida nombre, correo, modalidad, sucursal y fecha. El comprobante es una simulación local que desaparece al recargar. La aplicación no envía solicitudes ni incluye esos datos en la cotización.
 
 ## Equipo
 
@@ -51,9 +51,12 @@ voltlab-ev/
 ├── src/
 │   ├── assets/
 │   ├── components/
+│   │   ├── CarPreviewSvg.jsx
 │   │   ├── Catalog.jsx
 │   │   ├── Catalog.module.css
 │   │   ├── Configurator.jsx
+│   │   ├── Footer.jsx
+│   │   ├── ModelComparator.jsx
 │   │   └── SavingsAndQuote.jsx
 │   ├── data/
 │   │   └── cars.js

@@ -1,7 +1,7 @@
 // Precios en USD. La primera opción de cada grupo individual viene incluida.
 function createOptions(baseKwh = 60) {
   return {
-    batteryWarranty: '8 años / 160.000 km',
+    warrantyYears: 8,
     colors: [
       { id: 'white', name: 'Blanco polar', hex: '#F4F7FA', price: 0 },
       { id: 'blue', name: 'Azul eléctrico', hex: '#2864E8', price: 600 },
@@ -35,6 +35,7 @@ function createOptions(baseKwh = 60) {
   }
 }
 
+// Fictitious demonstration specifications for power, drivetrain, charging and warranty comparison.
 export const CARS = [
   {
     id: 'city',
@@ -44,10 +45,9 @@ export const CARS = [
     basePrice: 30000,
     baseRangeKm: 400,
     baseZeroToHundred: 7.5,
-    reference: 'Volvo EX30 Single Motor',
-    powerHp: 268,
-    drivetrain: 'RWD',
-    fastChargeMin: 26.5,
+    powerHp: 170,
+    drivetrain: 'Delantera',
+    fastChargeMinutes: 28,
     ...createOptions(),
   },
   {
@@ -58,10 +58,9 @@ export const CARS = [
     basePrice: 38000,
     baseRangeKm: 360,
     baseZeroToHundred: 6.8,
-    reference: 'Hyundai IONIQ 6 RWD',
-    powerHp: 225,
-    drivetrain: 'RWD',
-    fastChargeMin: 18,
+    powerHp: 240,
+    drivetrain: 'Trasera',
+    fastChargeMinutes: 24,
     ...createOptions(),
   },
   {
@@ -72,10 +71,9 @@ export const CARS = [
     basePrice: 44000,
     baseRangeKm: 340,
     baseZeroToHundred: 8.2,
-    reference: 'Kia EV9 AWD',
-    powerHp: 380,
-    drivetrain: 'AWD',
-    fastChargeMin: 24,
+    powerHp: 300,
+    drivetrain: 'Integral',
+    fastChargeMinutes: 30,
     ...createOptions(),
   },
   {
@@ -88,8 +86,8 @@ export const CARS = [
     baseZeroToHundred: 3.7,
     reference: 'Kia EV6 GT',
     powerHp: 600,
-    drivetrain: 'AWD',
-    fastChargeMin: 18,
+    drivetrain: 'Integral',
+    fastChargeMinutes: 18,
     ...createOptions(84),
   },
   {
@@ -102,8 +100,8 @@ export const CARS = [
     baseZeroToHundred: 9,
     reference: 'Toyota Hilux BEV',
     powerHp: 193,
-    drivetrain: 'AWD',
-    fastChargeMin: 30,
+    drivetrain: 'Integral',
+    fastChargeMinutes: 30,
     ...createOptions(59.2),
   },
 ]

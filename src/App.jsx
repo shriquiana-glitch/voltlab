@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react'
 import heroImg from './assets/hero.png'
 import Catalog from './components/Catalog.jsx'
 import Configurator from './components/Configurator.jsx'
+import ModelComparator from './components/ModelComparator.jsx'
 import SavingsAndQuote from './components/SavingsAndQuote.jsx'
+import Footer from './components/Footer.jsx'
 import { CARS } from './data/cars.js'
 import './App.css'
 
@@ -30,7 +32,7 @@ function calculateTotals(car, config) {
   const seconds = car.baseZeroToHundred + ({ standard: 0, extended: -0.6, max: -0.8 })[battery.id]
     + ({ 18: 0, 19: 0.1, 20: 0.2 })[wheels.id] + (hasRoof ? 0.1 : 0)
   // Estimación a la misma potencia media de carga que la batería base.
-  const charge = car.fastChargeMin * battery.capacityKwh / car.batteries[0].capacityKwh
+  const charge = car.fastChargeMinutes * battery.capacityKwh / car.batteries[0].capacityKwh
   if (![price, range, seconds, charge, battery.capacityKwh].every(Number.isFinite)) return null
   return {
     totalPrice: price,
@@ -44,6 +46,7 @@ function calculateTotals(car, config) {
 export default function App() {
   const [selectedCarId, setSelectedCarId] = useState(CARS[0].id)
   const [config, setConfig] = useState(() => baseConfig(CARS[0]))
+  const [comparisonOpen, setComparisonOpen] = useState(false)
   const car = CARS.find((item) => item.id === selectedCarId) ?? CARS[0]
   const totals = useMemo(() => calculateTotals(car, config), [car, config])
 
@@ -54,11 +57,17 @@ export default function App() {
     setConfig(baseConfig(nextCar))
   }
 
+  function configureComparedCar(id) {
+    selectCar(id)
+    setComparisonOpen(false)
+    document.getElementById('configuration')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   return (
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="#top" aria-label="VoltLab, inicio"><span className="brand-mark">V</span><span>volt<span className="brand-light">lab</span></span></a>
-        <nav aria-label="Navegación principal"><a href="#catalog">Modelos</a><a href="#configuration">Configurador</a><a href="#quote">Cotización</a></nav>
+        <nav aria-label="Navegación principal"><a href="#catalog">Catálogo</a><a href="#configuration">Configurador</a><a href="#quote">Ahorro y financiamiento</a></nav>
         <span className="topbar-note"><span className="status-dot" /> Electricidad, a tu manera</span>
       </header>
 
@@ -69,9 +78,11 @@ export default function App() {
       </section>
 
       <section className="content-section" id="catalog">
-        <div className="section-heading"><div><p className="eyebrow">01 / ENCUENTRA TU MODELO</p><h2>Diseñados para moverse</h2><p className="section-description">Cinco maneras de descubrir el camino eléctrico.</p></div><span className="model-count">0{CARS.length} MODELOS</span></div>
+        <div className="section-heading"><div><p className="eyebrow">01 / ENCUENTRA TU MODELO</p><h2>Diseñados para moverse</h2><p className="section-description">Cinco maneras de descubrir el camino eléctrico.</p></div><div className="catalog-heading-actions"><span className="model-count">0{CARS.length} MODELOS</span><button type="button" className="button button-secondary" onClick={() => setComparisonOpen(true)}>Comparar modelos <span aria-hidden="true">↔</span></button></div></div>
         <Catalog cars={CARS} selectedCarId={selectedCarId} onSelectCar={selectCar} />
       </section>
+
+      {comparisonOpen && <ModelComparator cars={CARS} selectedCarId={selectedCarId} onClose={() => setComparisonOpen(false)} onConfigureCar={configureComparedCar} />}
 
       <section className="content-section configuration-section" id="configuration">
         <div className="section-heading"><div><p className="eyebrow">02 / CONFIGURA A TU ESTILO</p><h2>Tu Volt, a tu manera</h2><p className="section-description">Cada elección actualiza precio, autonomía y rendimiento.</p></div><span className="model-count">{car.name.toUpperCase()}</span></div>
@@ -84,7 +95,7 @@ export default function App() {
         <SavingsAndQuote car={car} config={config} totals={totals} />
       </section>
 
-      <footer className="footer"><a className="brand" href="#top"><span className="brand-mark">V</span><span>volt<span className="brand-light">lab</span></span></a><p>Una nueva forma de recorrer cada día.</p><span>DATOS DE DEMOSTRACIÓN · 2026</span></footer>
+      <Footer />
     </main>
   )
 }
